@@ -1,1 +1,336 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Sales Analysis Workbench</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #253047;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 25px 35px;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+        }
+
+        header p {
+            margin: 0;
+            color: #cbd5e1;
+        }
+
+        main {
+            max-width: 1150px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
+        }
+
+        .card, .panel {
+            background: white;
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .card h3 {
+            color: #64748b;
+            font-size: 14px;
+            margin: 0 0 12px;
+        }
+
+        .card p {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 0;
+            color: #1d4ed8;
+        }
+
+        .charts {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 18px;
+            margin-top: 22px;
+        }
+
+        .panel h2 {
+            font-size: 18px;
+            margin-top: 0;
+        }
+
+        .chart-area {
+            position: relative;
+            height: 300px;
+        }
+
+        .table-panel {
+            margin-top: 22px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        th {
+            background: #f8fafc;
+        }
+
+        #message {
+            margin: 18px 0;
+            color: #64748b;
+        }
+
+        @media (max-width: 700px) {
+            .charts {
+                grid-template-columns: 1fr;
+            }
+        }
+   /* Professional AI Recommendations Design */
+.recommendations {
+    background: #ffffff;
+    padding: 25px;
+    margin: 25px 0;
+    border-radius: 14px;
+    border-left: 5px solid #2563eb;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+.recommendations h2 {
+    color: #1e3a8a;
+    font-size: 24px;
+    margin-bottom: 20px;
+}
+
+#recommendations-list {
+    list-style: none;
+    padding: 0;
+}
+
+#recommendations-list li {
+    background: #eff6ff;
+    padding: 15px;
+    margin-bottom: 12px;
+    border-radius: 8px;
+    color: #1e293b;
+    font-size: 16px;
+    border-left: 4px solid #3b82f6;
+}
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>AI Sales Analysis Workbench</h1>
+    <p>Sales Performance Dashboard</p>
+</header>
+
+<main>
+
+    <div id="message">Loading sales data...</div>
+
+    <section class="cards">
+
+        <div class="card">
+            <h3>Total Orders</h3>
+            <p id="totalOrders">--</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Sales</h3>
+            <p id="totalSales">--</p>
+        </div>
+
+        <div class="card">
+            <h3>Shipped Orders</h3>
+            <p id="shippedOrders">--</p>
+        </div>
+
+        <div class="card">
+            <h3>Pending Orders</h3>
+            <p id="pendingOrders">--</p>
+        </div>
+
+    </section>
+
+    <section class="charts">
+
+        <div class="panel">
+            <h2>Product Performance</h2>
+            <div class="chart-area">
+                <canvas id="productChart"></canvas>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Order Status</h2>
+            <div class="chart-area">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="panel table-panel">
+        <h2>Product Sales Details</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Total Sales</th>
+                </tr>
+            </thead>
+
+            <tbody id="productTable"></tbody>
+        </table>
+    </section>
+
+</main>
+<script>
+async function loadDashboard() {
+    try {
+        const response = await fetch("/sales/summary");
+
+        if (!response.ok) {
+            throw new Error("Could not load sales data");
+        }
+
+        const data = await response.json();
+
+        document.getElementById("totalOrders").textContent =
+            data.total_orders;
+
+        document.getElementById("totalSales").textContent =
+            data.total_sales.toLocaleString();
+
+        document.getElementById("shippedOrders").textContent =
+            data.order_status.Shipped || 0;
+
+        document.getElementById("pendingOrders").textContent =
+            data.order_status.Pending || 0;
+
+        document.getElementById("message").textContent =
+            "Sales data loaded successfully.";
+
+        const products = Object.keys(data.product_performance);
+        const sales = Object.values(data.product_performance);
+
+        new Chart(document.getElementById("productChart"), {
+            type: "bar",
+            data: {
+                labels: products,
+                datasets: [{
+                    label: "Sales",
+                    data: sales,
+                    backgroundColor: "#3b82f6"
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+
+        const statuses = Object.keys(data.order_status);
+        const counts = Object.values(data.order_status);
+
+        new Chart(document.getElementById("statusChart"), {
+            type: "doughnut",
+            data: {
+                labels: statuses,
+                datasets: [{
+                    data: counts
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+
+        const table = document.getElementById("productTable");
+
+        products.forEach((product, index) => {
+            const row = document.createElement("tr");
+
+            const nameCell = document.createElement("td");
+            nameCell.textContent = product;
+
+            const salesCell = document.createElement("td");
+            salesCell.textContent = sales[index].toLocaleString();
+
+            row.appendChild(nameCell);
+            row.appendChild(salesCell);
+            table.appendChild(row);
+        });
+
+    } catch (error) {
+        document.getElementById("message").textContent =
+            "Error: " + error.message;
+    }
+}
+
+loadDashboard();
+</script>
+<section class="recommendations">
+    <h2>AI Business Recommendations</h2>
+    <ul id="recommendations-list">
+        <li>Loading business recommendations...</li>
+    </ul>
+</section>
+<script>
+async function loadRecommendations() {
+    try {
+        const response = await fetch("/sales/insights");
+        const data = await response.json();
+
+        const list = document.getElementById("recommendations-list");
+        list.innerHTML = "";
+
+        data.recommendations.forEach(item => {
+            const li = document.createElement("li");
+            li.textContent = item;
+            list.appendChild(li);
+        });
+    } catch (error) {
+        console.error("Error loading recommendations:", error);
+    }
+}
+
+loadRecommendations();
+</script>
+</body>
+</html>
