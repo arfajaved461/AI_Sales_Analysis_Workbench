@@ -1,0 +1,26 @@
+AI Sales Analysis Workbench - Reference Notes
+
+1. Monthly Sales Trend:
+Group sales by Order Date month.
+
+2. Shipped Sales Rule:
+Only include orders with status Shipped.
+Exclude Pending and Cancelled orders.
+
+3. Product Line Comparison:
+Group shipped sales by product line and compare
+the requested months.
+
+4. Sales Decline:
+Calculate previous month sales minus current
+month sales.
+
+5. Missing Data:
+If the user asks for profit but the dataset
+does not contain cost information, explain
+that profit cannot be calculated.
+
+6. Data Source:
+Use the uploaded sales CSV for shop sales
+calculations. Do not replace shop sales with
+public web information.
